@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>w</title>
+<style>
+  :root{
+    /* 사랑스러운 파스텔 라벤더 라이트 모드 테마 */
+    --bg: #F8F7FC;
+    --panel: #FFFFFF;
+    --panel-2: #F1EFF9;
+    --border: #E1DBF4;
+    --text: #3D3550;
+    --muted: #7E7393;
+    --accent: #A797DB;      /* 메인 파스텔 라벤더 */
+    --accent-dim: #D1C7F0;  /* 연한 라벤더 */
+    --blue: #8FA2F4;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.55;
+    padding:32px 18px 60px;
+  }
+  .app{ max-width:760px; margin:0 auto; }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    font-weight: 800; /* 더 두껍게 강조 */
+  }
+  h1{
+    font-size:28px;
+    margin:0 0 8px;
+    font-weight:900; /* 제목을 아주 두껍고 사랑스럽게 */
+    letter-spacing:-0.02em;
+    color: #4A3E6D;
+  }
+  .lede{
+    color:var(--muted);
+    font-size:14.5px;
+    max-width:560px;
+    margin:0 0 26px;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px; /* 조금 더 둥글고 부드러운 느낌으로 */
+    padding:24px;
+    margin-bottom:16px;
+    box-shadow: 0 4px 12px rgba(167, 151, 219, 0.08); /* 은은한 라벤더 그림자 */
+  }
+
+  /* upload zone */
+  #uploadZone{
+    border:2px dashed var(--accent-dim);
+    border-radius:14px;
+    padding:42px 20px;
+    text-align:center;
+    cursor:pointer;
+    background: #FAF9FF;
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  #uploadZone:hover, #uploadZone.drag{
+    border-color:var(--accent);
+    background:#F4F1FC;
+    transform: translateY(-1px);
+  }
+  #uploadZone .icon{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    letter-spacing:0.08em;
+    margin-bottom:12px;
+    font-weight: 800; /* 두껍게 */
+  }
+  #uploadZone .main-txt{ 
+    font-size:16px; 
+    margin-bottom:6px; 
+    font-weight: 800; /* 두껍게 */
+    color: #584B7C;
+  }
+  #uploadZone .sub-txt{ font-size:13px; color:var(--muted); }
+  #fileInput{ display:none; }
+
+  /* toolbar */
+  .toolbar{
+    display:flex;
+    gap:10px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:var(--sans);
+    font-size:13.5px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:#584B7C;
+    padding:9px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight: 700; /* 기본 버튼도 두껍게 */
+    transition:all .15s ease;
+  }
+  button:hover{ 
+    border-color:var(--accent); 
+    background: #FDFDFF;
+  }
+  button.primary{
+    background:var(--accent);
+    color:#FFFFFF;
+    border-color:var(--accent);
+    font-weight:800; /* 프라이머리 버튼 아주 두껍게 */
+    box-shadow: 0 2px 6px rgba(167, 151, 219, 0.3);
+  }
+  button.primary:hover{ 
+    background:#9381CE; 
+    border-color:#9381CE;
+  }
+
+  /* viewer */
+  .viewer{
+    position:relative;
+    margin:0 auto;
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  }
+  .viewer canvas{
+    display:block;
+    width:100%;
+    height:auto;
+  }
+  .marker{
+    position:absolute;
+    width:9px; height:9px;
+    border-radius:50%;
+    box-shadow:0 0 0 2px rgba(255,255,255,0.95), 0 0 0 3.5px var(--accent);
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .tag{
+    position:absolute;
+    transform:translate(8px, -30px);
+    background:rgba(255, 255, 255, 0.95); /* 라벤더 무드에 맞춘 투명 흰색 배경 */
+    border:1.5px solid var(--accent);
+    border-radius:6px;
+    padding:3px 8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--sans); /* 가독성과 귀여움을 위해 샌스로 변경 */
+    font-size:11.5px;
+    font-weight: 800; /* 라벨 텍스트 두껍게 */
+    color: #4A3E6D;
+    white-space:nowrap;
+    pointer-events:none;
+    box-shadow: 0 2px 6px rgba(167, 151, 219, 0.15);
+  }
+  .tag .dot{
+    width:8px; height:8px; border-radius:50%;
+    flex:none;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.1);
+  }
+
+  /* stats */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+    margin-top:18px;
+  }
+  .stat{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 14px;
+    text-align: center;
+  }
+  .stat .num{
+    font-family:var(--sans);
+    font-size:24px;
+    color:var(--accent);
+    font-weight:900; /* 통계 숫자 아주 두껍게 강조 */
+  }
+  .stat .label{
+    font-size:12px;
+    color:var(--text);
+    font-weight: 700; /* 통계 라벨 두껍게 */
+    margin-top:4px;
+  }
+  .note{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1.5px dashed var(--border);
+  }
+
+  /* info accordion */
+  details.info{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px 24px;
+    box-shadow: 0 4px 12px rgba(167, 151, 219, 0.05);
+  }
+  details.info summary{
+    cursor:pointer;
+    font-size:15px;
+    font-weight:800; /* 아코디언 제목 두껍게 */
+    color:#4A3E6D;
+    list-style:none;
+  }
+  details.info summary::-webkit-details-marker{ display:none; }
+  details.info summary::before{
+    content:"💜 "; /* 사랑스러운 분위기를 위한 하트 아이콘 */
+    font-size: 13px;
+  }
+  .info-body{
+    margin-top:14px;
+    font-size:13.5px;
+    color:var(--muted);
+    line-height: 1.6;
+  }
+  .info-body p{ margin:0 0 12px; }
+  .info-body strong{ 
+    color:#4A3E6D;
+    font-weight: 800;
+  }
+
+  #workspace[hidden]{ display:none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="eyebrow">Beatus·이보람</div>
+  <h1>Label your color!</h1>
+  <p class="lede">사진을 업로드하면 적록색약이 구분하기 어려운 색상 영역을 찾아, 그 자리의 색이 무엇인지 텍스트로 표시해줍니다.</p>
+
+  <div class="panel">
+    <div id="uploadZone">
+      <div class="icon">[ 이미지 선택 ]</div>
+      <div class="main-txt">박스를 클릭하거나 사진을 끌어다 놓으세요</div>
+      <div class="sub-txt">JPG, PNG 파일 지원</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+
+    <div id="workspace" hidden>
+      <div class="toolbar">
+        <button id="toggleSimBtn" class="primary">녹색맹 시야로 보기</button>
+        <button id="resetBtn">다른 사진 선택</button>
+      </div>
+      <div class="viewer" id="viewer">
+        <canvas id="canvas"></canvas>
+        <div id="overlay"></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+
+  <details class="info">
+    <summary>적록색약과 이 사이트에 대하여</summary>
+    <div class="info-body">
+      <p><strong>적록색약</strong>은 빨강 계열과 초록 계열, 그리고 그 사이의 주황·갈색 계열을 뚜렷하게 구분하지 못하는 색각 이상입니다. 남성의 약 8%, 여성의 약 0.5%가 겪는 것으로 알려져 있으며, 그중 가장 흔한 유형이 이 도구가 기준으로 삼은 <strong>녹색맹(deuteranopia)</strong>입니다.</p>
+      <p>이 웹사이트에서는 사진을 작은 프레임으로 나눈 뒤, 각 영역의 색이 녹색맹 시뮬레이션을 거쳤을 때 원래 색과 얼마나 다르게 보이는지를 계산합니다. 그 변화 폭이 큰 영역, 즉 색약 사용자가 실제 색을 구분하기 어려운 지점을 골라 텍스트 라벨로 알려줍니다.</p>
+      <p>이를 통해 누구나 정보를 동등하게 이용할 수 있는 포용적인 웹 환경을 만드는 데 노력합니다.</p>
+      <p>차트, 인포그래픽, 지도처럼 <strong>색으로 정보를 구분</strong>하는 이미지일수록 이런 영역이 실제 정보 전달 실패로 이어지기 쉽습니다. 실제로 동등한 환경을 위해 웹 콘텐츠 접근성 지침도 색만으로 정보를 구분하지 말 것을 권장합니다.</p>
+      <p>모두가 동등한 자료를 느낄 수 있도록</p>
+    </div>
+  </details>
+
+</div>
+
+<script>
+(function(){
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const workspace = document.getElementById('workspace');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const viewer = document.getElementById('viewer');
+  const statsEl = document.getElementById('stats');
+  const noteEl = document.getElementById('note');
+  const toggleSimBtn = document.getElementById('toggleSimBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let originalImageData = null;
+  let showingSim = false;
+
+  // ---- upload interactions ----
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag');
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e => {
+    if(e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+  resetBtn.addEventListener('click', () => {
+    workspace.hidden = true;
+    fileInput.value = '';
+  });
+  toggleSimBtn.addEventListener('click', () => {
+    showingSim = !showingSim;
+    toggleSimBtn.textContent = showingSim ? '원본으로 보기' : '녹색맹 시야로 보기';
+    if(showingSim){
+      ctx.putImageData(simulateImageData(originalImageData), 0, 0);
+    } else {
+      ctx.putImageData(originalImageData, 0, 0);
+    }
+  });
+
+  function handleFile(file){
+    if(!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => loadImage(img);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadImage(img){
+    const maxDim = 640;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(img, 0, 0, w, h);
+
+    originalImageData = ctx.getImageData(0, 0, w, h);
+    showingSim = false;
+    toggleSimBtn.textContent = '녹색맹 시야로 보기';
+
+    const result = analyze(originalImageData, w, h);
+    renderLabels(result.selected, w, h);
+    renderStats(result.stats);
+
+    workspace.hidden = false;
+  }
+
+  // ---- deuteranopia (simplified) simulation matrix ----
+  function simRGB(r, g, b){
+    return [
+      clamp(0.625 * r + 0.375 * g),
+      clamp(0.7   * r + 0.3   * g),
+      clamp(0.3   * g + 0.7   * b)
+    ];
+  }
+  function clamp(v){ return Math.min(255, Math.max(0, v)); }
+
+  function simulateImageData(imageData){
+    const src = imageData.data;
+    const out = new Uint8ClampedArray(src.length);
+    for(let i = 0; i < src.length; i += 4){
+      const [r, g, b] = simRGB(src[i], src[i+1], src[i+2]);
+      out[i] = r; out[i+1] = g; out[i+2] = b; out[i+3] = src[i+3];
+    }
+    return new ImageData(out, imageData.width, imageData.height);
+  }
+
+  // ---- color naming ----
+  function rgbToHsl(r, g, b){
+    r/=255; g/=255; b/=255;
+    const max = Math.max(r,g,b), min = Math.min(r,g,b);
+    let h, s, l = (max+min)/2;
+    if(max === min){ h = 0; s = 0; }
+    else{
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch(max){
+        case r: h = (g-b)/d + (g<b?6:0); break;
+        case g: h = (b-r)/d + 2; break;
+        case b: h = (r-g)/d + 4; break;
+      }
+      h *= 60;
+    }
+    return { h, s, l };
+  }
+
+  function colorName(r, g, b){
+    const {h, s, l} = rgbToHsl(r, g, b);
+    if(l > 0.94) return '흰색';
+    if(l < 0.07) return '검정';
+    if(s < 0.16) return '회색';
+    if(h < 15 || h >= 345) return '빨강';
+    if(h < 45) return l < 0.42 ? '갈색' : '주황';
+    if(h < 65) return '노랑';
+    if(h < 170) return '초록';
+    if(h < 200) return '청록';
+    if(h < 255) return '파랑';
+    if(h < 290) return '보라';
+    return '분홍';
+  }
+
+  // ---- core analysis ----
+  function analyze(imageData, w, h){
+    const data = imageData.data;
+    const cols = 26;
+    const cellSize = Math.max(9, Math.floor(w / cols));
+    const actualCols = Math.floor(w / cellSize);
+    const actualRows = Math.floor(h / cellSize);
+
+    const candidates = [];
+    let colorfulCells = 0;
+
+    for(let gy = 0; gy < actualRows; gy++){
+      for(let gx = 0; gx < actualCols; gx++){
+        let sumR=0, sumG=0, sumB=0, count=0;
+        const x0 = gx*cellSize, y0 = gy*cellSize;
+        for(let py = y0; py < y0+cellSize; py++){
+          const rowOffset = py*w*4;
+          for(let px = x0; px < x0+cellSize; px++){
+            const idx = rowOffset + px*4;
+            sumR += data[idx]; sumG += data[idx+1]; sumB += data[idx+2];
+            count++;
+          }
+        }
+        const avgR = sumR/count, avgG = sumG/count, avgB = sumB/count;
+        const {s, l} = rgbToHsl(avgR, avgG, avgB);
+
+        if(l > 0.94 || l < 0.07 || s < 0.16) continue;
+        colorfulCells++;
+
+        const [simR, simG, simB] = simRGB(avgR, avgG, avgB);
+        const score = Math.sqrt((avgR-simR)**2 + (avgG-simG)**2 + (avgB-simB)**2);
+
+        if(score > 16){
+          candidates.push({
+            x: x0 + cellSize/2,
+            y: y0 + cellSize/2,
+            name: colorName(avgR, avgG, avgB),
+            score,
+            rgb: [Math.round(avgR), Math.round(avgG), Math.round(avgB)]
+          });
+        }
+      }
+    }
+
+    candidates.sort((a,b) => b.score - a.score);
+
+    const selected = [];
+    const minDist = cellSize * 2.6;
+    for(const c of candidates){
+      if(selected.length >= 20) break;
+      const tooClose = selected.some(s => Math.hypot(s.x-c.x, s.y-c.y) < minDist);
+      if(!tooClose) selected.push(c);
+    }
+
+    const totalCells = actualCols * actualRows;
+    const riskRatio = colorfulCells > 0 ? Math.round((candidates.length / colorfulCells) * 100) : 0;
+
+    return {
+      selected,
+      stats: { totalCells, colorfulCells, riskCount: candidates.length, riskRatio, labeled: selected.length }
+    };
+  }
+
+  function renderLabels(selected, w, h){
+    overlay.innerHTML = '';
+    selected.forEach(item => {
+      const leftPct = (item.x / w) * 100;
+      const topPct = (item.y / h) * 100;
+      const rgbStr = `rgb(${item.rgb[0]},${item.rgb[1]},${item.rgb[2]})`;
+
+      const marker = document.createElement('div');
+      marker.className = 'marker';
+      marker.style.left = leftPct + '%';
+      marker.style.top = topPct + '%';
+      marker.style.background = rgbStr;
+      overlay.appendChild(marker);
+
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.style.left = leftPct + '%';
+      tag.style.top = topPct + '%';
+      tag.innerHTML = `<span class="dot" style="background:${rgbStr}"></span>${item.name}`;
+      overlay.appendChild(tag);
+    });
+  }
+
+  function renderStats(stats){
+    statsEl.innerHTML = `
+      <div class="stat">
+        <div class="num">${stats.riskCount}</div>
+        <div class="label">감지된 혼동 위험 영역</div>
+      </div>
+      <div class="stat">
+        <div class="num">${stats.riskRatio}%</div>
+        <div class="label">유의미한 색상 영역 중 비율</div>
+      </div>
+      <div class="stat">
+        <div class="num">${stats.labeled}</div>
+        <div class="label">화면에 표시된 라벨 수</div>
+      </div>
+    `;
+    noteEl.textContent = `총 ${stats.totalCells}개 영역을 스캔했고, 그중 ${stats.colorfulCells}개가 무채색이 아닌 유의미한 색상 영역이었습니다. 라벨은 겹치지 않도록 대표 지점만 선별해 표시됩니다.`;
+  }
+})();
+</script>
+</body>
+</html>
